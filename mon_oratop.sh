@@ -57,9 +57,9 @@ calculate_median() {
       }
       # Медиана
       if (n % 2 == 1) {
-          print col[(n+1)/2]
+          printf "%d", col[(n+1)/2]
       } else {
-          print (col[n/2] + col[n/2 + 1]) / 2
+          printf "%d", (col[n/2] + col[n/2 + 1]) / 2
       }
    }'
 }
@@ -116,9 +116,9 @@ for HOST in $(xargs -n1 echo <<< "$HOSTS"); do
     VAL_DBTMAV=$(tail -$GLINES ${LOGF}.cut.log | calculate_median "$NUM_COL_DBTM")
     VAL_1HALFAV=$(head -$HALF_LINES ${LOGF}.cut.log | calculate_median "$NUM_COL_DBTM")
     VAL_2HALFAV=$(tail -$HALF_LINES ${LOGF}.cut.log | calculate_median "$NUM_COL_DBTM")
-    X_1HALFAV=$(( $VAL_1HALFAV * $ORATOP_DBTM_X ))
+    X_1HALFAV=$(awk -v a="$VAL_1HALFAV" -v b="$ORATOP_DBTM_X" 'BEGIN{printf "%d", a*b}')
 
-    DIFF_2HALF_1HALF=$(( $VAL_2HALFAV - VAL_1HALFAV ))
+    DIFF_2HALF_1HALF=$(awk -v a="$VAL_2HALFAV" -v b="$VAL_1HALFAV" 'BEGIN{printf "%d", a-b}')
     printf "%s" "ORATOP_DBTM_X: $ORATOP_DBTM_X   NUM_COL_DBTM: $NUM_COL_DBTM   HALF_LINES: $HALF_LINES   VAL_DBTMAV: $VAL_DBTMAV   VAL_1HALFAV: $VAL_1HALFAV   VAL_2HALFAV: $VAL_2HALFAV   X_1HALFAV: $X_1HALFAV   DIFF_2HALF_1HALF: $DIFF_2HALF_1HALF"
     printf " -  for triggering must $VAL_2HALFAV -gt $X_1HALFAV && $DIFF_2HALF_1HALF -gt $VAL_DBTMAV && $VAL_1HALFAV -gt 60 'DBTMs'\n"
     if [[ "$VAL_2HALFAV" -gt "$X_1HALFAV" && "$DIFF_2HALF_1HALF" -gt "$VAL_DBTMAV" && "$VAL_1HALFAV" -gt 60 ]]; then
@@ -131,9 +131,9 @@ for HOST in $(xargs -n1 echo <<< "$HOSTS"); do
     VAL_IOMBPSAV=$(tail -$GLINES ${LOGF}.cut.log | awk -v IOMBPS="$NUM_COL_IOMBPS" '{ iombps+=$IOMBPS; lin+=1 } END {(lin>0 ? iombpsav=iombps/lin : 0); printf "%.0f", iombpsav}')
     VAL_1HALFAV=$(head -$HALF_LINES ${LOGF}.cut.log | awk -v IOMBPS="$NUM_COL_IOMBPS" '{ iombps+=$IOMBPS; lin+=1 } END {(lin>0 ? iombpsav=iombps/lin : 0); printf "%.0f", iombpsav}')
     VAL_2HALFAV=$(tail -$HALF_LINES ${LOGF}.cut.log | awk -v IOMBPS="$NUM_COL_IOMBPS" '{ iombps+=$IOMBPS; lin+=1 } END {(lin>0 ? iombpsav=iombps/lin : 0); printf "%.0f", iombpsav}')
-    X_1HALFAV=$(( $VAL_1HALFAV * $ORATOP_IOMBPS_X ))
+    X_1HALFAV=$(awk -v a="$VAL_1HALFAV" -v b="$ORATOP_IOMBPS_X" 'BEGIN{printf "%d", a*b}')
 
-    DIFF_2HALF_1HALF=$(( $VAL_2HALFAV - VAL_1HALFAV ))
+    DIFF_2HALF_1HALF=$(awk -v a="$VAL_2HALFAV" -v b="$VAL_1HALFAV" 'BEGIN{printf "%d", a-b}')
     printf "%s" "ORATOP_IOMBPS_X: $ORATOP_IOMBPS_X   NUM_COL_IOMBPS: $NUM_COL_IOMBPS   HALF_LINES: $HALF_LINES   VAL_IOMBPSAV: $VAL_IOMBPSAV   VAL_1HALFAV: $VAL_1HALFAV   VAL_2HALFAV: $VAL_2HALFAV   X_1HALFAV: $X_1HALFAV   DIFF_2HALF_1HALF: $DIFF_2HALF_1HALF"
     printf " - for triggering must $VAL_2HALFAV -gt $X_1HALFAV && $DIFF_2HALF_1HALF -gt $VAL_IOMBPSAV && $VAL_1HALFAV -gt 20 'MbPerSec'\n"
     if [[ "$VAL_2HALFAV" -gt "$X_1HALFAV" && "$DIFF_2HALF_1HALF" -gt "$VAL_IOMBPSAV" && "$VAL_1HALFAV" -gt 20 ]]; then
