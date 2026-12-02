@@ -99,7 +99,8 @@ for HOST in $(xargs -n1 echo <<< "$HOSTS"); do
 
     $WRTPI $HOST $DB oratop h | awk  '/^BEGIN_TIME |^[0-9]/' > $LOGF
     GLINES="31"
-    sed '1,2d' $LOGF | sed -n -e :a -e '1,5!{P;N;D;};N;ba' > ${LOGF}.cut.log  # cut 1,2 (heap) and last 5 line - bad statistics
+#    sed '1,2d' $LOGF | sed -n -e :a -e '1,5!{P;N;D;};N;ba' > ${LOGF}.cut.log  # cut 1,2 (heap) and last 5 lines - bad statistics
+    sed '1,2d' $LOGF  > ${LOGF}.cut.log  # cut 1,2 (heap) and last 5 lies is correct
 # IORL - new method MEDIAN
     NUM_COL_IORL=$(awk  '/BEGIN_TIME/{for(i=1;i<=NF;++i) if ($i=="IORL") print i }' $LOGF)
 # Стало (portable, работает на Solaris/AIX/Linux):

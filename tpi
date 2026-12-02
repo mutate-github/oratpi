@@ -2,7 +2,7 @@
 # echo "version $TPIVER by Talgat Mukhametshin dba.almaty@gmail.com  last version: https://github.com/mutate-github/tpi"
 set -f
 shopt -s nocasematch 2>/dev/null
-TPIVER="04.11.26"
+TPIVER="02.12.26"
 
 base64_encode() {
     if [ $# -gt 0 ]; then
@@ -1446,7 +1446,7 @@ set lines 230 pages 100 tab off
 prompt Legend:
 $legend_oratop
 $SET_COL_ORATOP
-SELECT  /*+ OPT_PARAM('_optimizer_adaptive_plans','false') */   /*+ NO_MONITOR */
+SELECT  /*+ OPT_PARAM('_optimizer_adaptive_plans','false') */   /*+ NO_MONITOR */  
       to_char(begin_time,'dd/mm/yy-hh24:mi:ss') begin_time,
       trunc(hcpu) hcpub,              --   %CPU      [m,N]: host cpu busy %(busy/busy+idle). (red if > 90%)
       trunc(dcpu) cpuups,             --  'CPU Usage Per Sec'  'CentiSeconds Per Second'
@@ -1520,7 +1520,7 @@ SELECT  /*+ OPT_PARAM('_optimizer_adaptive_plans','false') */   /*+ NO_MONITOR *
                               'Average Active Sessions',
                               'Session Count',
                               'Total PGA Allocated')
-                     AND GROUP_ID in (2,3)
+                     AND GROUP_ID in (2)
           GROUP BY inst_id $CON_ID , begin_time, end_time ) SH,
           (SELECT inst_id, TO_NUMBER (VALUE) ncpu  FROM   gv\$osstat  WHERE   stat_name = 'NUM_CPUS') OS
  , ( select inst_id, trunc(sample_time, 'mi') sample_time, trunc(avg(asct)) ast, nvl(round((avg(asct)/sum(asct))*sum(cpas)),0) ascpu, nvl(round((avg(asct)/sum(asct))*sum(ioas)),0) asio, nvl(round((avg(asct)/sum(asct))*sum(waas)),0) aswa
@@ -1538,8 +1538,8 @@ order by sample_time
 group by inst_id, trunc(sample_time, 'mi')
 order by sample_time
 ) act_sess
-where SH.inst_id=OS.inst_id and SH.inst_id=act_sess.inst_id and act_sess.sample_time between begin_time and end_time $AND_INST_ID $AND_CON_ID
-ORDER BY to_date(begin_time,'dd/mm/yy-hh24:mi:ss');
+where SH.inst_id=OS.inst_id and SH.inst_id=act_sess.inst_id  AND act_sess.sample_time >= SH.begin_time and act_sess.sample_time < SH.end_time $AND_INST_ID $AND_CON_ID
+ORDER BY SH.begin_time;
 EOF
 ;;
 *)
@@ -6156,7 +6156,7 @@ declare
 begin
    DBMS_METADATA.set_transform_param (DBMS_METADATA.session_transform, 'SQLTERMINATOR', true);
    dbms_metadata.set_transform_param(dbms_metadata.SESSION_TRANSFORM,'EXPORT',true);
-   for i in (select owner,object_name,object_type from dba_objects where owner='$owner_' and object_name = '$object_' /*and object_type='$o_type_'*/ order by object_name) loop
+   for i in (select owner,object_name,object_type from dba_objects where owner='$owner_' and object_name = '$object_' and object_type='$o_type_' order by object_name) loop
      select dbms_metadata.get_ddl('$type_',i.object_name,'$owner_') into c from dual;
        DISPLAY_CLOB(c);
 --     DBMS_OUTPUT.PUT_LINE(c);
